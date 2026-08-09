@@ -1,0 +1,11 @@
+# Rahasia — jangan pernah di-commit
+.env
+
+# Database lokal (dibuat otomatis oleh aplikasi)
+sales.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
