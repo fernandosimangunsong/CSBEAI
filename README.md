@@ -12,7 +12,7 @@ menangani penjualan: menjawab pertanyaan produk, cek stok & harga, cek status pe
 
 | Requirement | Implementasi |
 |---|---|
-| Model AI (NLP/LLM) | Google **Gemini 2.5 Flash** via `langchain-google-genai`, dengan **ReAct agent** (LangGraph) yang memproses bahasa alami dan memilih tool yang tepat |
+| Model AI (NLP/LLM) | Google **Gemini** (default `gemini-3-flash`) via `langchain-google-genai`, dengan **ReAct agent** (LangGraph) yang memproses bahasa alami dan memilih tool yang tepat. Daftar model di sidebar diambil **dinamis dari Gemini API**, jadi selalu berisi model yang masih aktif |
 | Use case: CS bot penjualan | TechBot melayani tanya produk, stok, harga, status pesanan, dan pembuatan pesanan (dengan konfirmasi) |
 | Parameter Kreatif: gaya bahasa | Pilihan **Formal** (Bapak/Ibu, profesional) vs **Santai** (Kak, emoji) di sidebar + slider **temperature** dan pilihan model |
 | Integrasi API eksternal | **Frankfurter API** (kurs mata uang ECB, gratis tanpa API key) — tool `convert_currency` untuk konversi harga IDR → USD/EUR/SGD/dll. |

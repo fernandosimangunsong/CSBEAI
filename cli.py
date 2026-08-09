@@ -24,7 +24,7 @@ def main():
                         help="Gaya bahasa chatbot")
     parser.add_argument("--temperature", type=float, default=0.3,
                         help="Tingkat kreativitas model (0.0 - 1.0)")
-    parser.add_argument("--model", default="gemini-2.5-flash",
+    parser.add_argument("--model", default="gemini-3-flash",
                         help="Nama model Gemini")
     args = parser.parse_args()
 

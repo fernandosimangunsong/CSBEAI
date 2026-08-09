@@ -10,6 +10,7 @@ Jalankan dengan:
 
 import os
 
+import requests
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -18,6 +19,40 @@ from database import init_database
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Daftar cadangan kalau API tidak bisa dihubungi
+FALLBACK_MODELS = ["gemini-3-flash", "gemini-3-pro", "gemini-2.5-flash"]
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def list_gemini_models(api_key: str) -> list[str]:
+    """Ambil daftar model Gemini yang benar-benar tersedia untuk API key ini,
+    langsung dari endpoint ListModels — supaya dropdown tidak pernah berisi
+    model yang sudah dipensiunkan Google."""
+    try:
+        resp = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            params={"key": api_key, "pageSize": 200},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        models = resp.json().get("models", [])
+    except requests.RequestException:
+        return FALLBACK_MODELS
+
+    names = []
+    for m in models:
+        if "generateContent" not in m.get("supportedGenerationMethods", []):
+            continue
+        name = m.get("name", "").removeprefix("models/")
+        # Hanya model teks Gemini — buang model image/audio/embedding/dll.
+        if not name.startswith("gemini"):
+            continue
+        if any(x in name for x in ("image", "tts", "live", "audio", "embedding", "exp")):
+            continue
+        names.append(name)
+
+    return names or FALLBACK_MODELS
 
 # --- 1. Konfigurasi Halaman ---
 
@@ -61,10 +96,17 @@ with st.sidebar:
         help="Semakin tinggi, jawaban semakin bervariasi/kreatif.",
     )
 
+    # Daftar model diambil dinamis dari Gemini API (hanya model yang masih aktif)
+    model_options = list_gemini_models(google_api_key) if google_api_key else FALLBACK_MODELS
+    default_index = next(
+        (i for i, name in enumerate(model_options) if "flash" in name),
+        0,
+    )
     model_name = st.selectbox(
         "Model Gemini",
-        options=["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
-        index=0,
+        options=model_options,
+        index=default_index,
+        help="Daftar ini diambil langsung dari Gemini API sesuai API key kamu.",
     )
 
     st.divider()

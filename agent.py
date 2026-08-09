@@ -67,7 +67,7 @@ def build_agent(
     google_api_key: str,
     style: str = "Formal",
     temperature: float = 0.3,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3-flash",
 ):
     """Bangun ReAct agent Gemini dengan konfigurasi parameter kreatif.
 
